@@ -178,7 +178,7 @@ Clusters are a way to logically group a set of running containers. This is parti
 
 A Task is the configuration for how a container or group of containers will run. The data contained in a task is loosely analagous to what's in a [`docker-compose` file][compose].
 
-```json
+```yaml
   Task:
     Type: AWS::ECS::TaskDefinition
     Properties:
@@ -265,4 +265,5 @@ Lastly, we'll create a service that will be responsible for starting, stopping, 
 [rds]: https://aws.amazon.com/rds/
 [aurora]: https://aws.amazon.com/rds/aurora/
 [elb]:  https://aws.amazon.com/elb/
+[compose]: https://docs.docker.com/compose/compose-file/
 [task]: https://docs.aws.amazon.com/AmazonECS/latest/userguide/task_definitions.html
