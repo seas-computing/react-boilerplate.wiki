@@ -258,12 +258,12 @@ Lastly, we'll create a service that will be responsible for starting, stopping, 
       SchedulingStrategy: REPLICA
 ```
 
+[aurora]: https://aws.amazon.com/rds/aurora/
+[compose]: https://docs.docker.com/compose/compose-file/
 [dhub]: https://hub.docker.com/
-[ecr]: https://aws.amazon.com/ecr/
 [ecs]: https://aws.amazon.com/ecs/
+[elb]:  https://aws.amazon.com/elb/
 [fargate]: https://aws.amazon.com/fargate/ 
 [rds]: https://aws.amazon.com/rds/
-[aurora]: https://aws.amazon.com/rds/aurora/
-[elb]:  https://aws.amazon.com/elb/
-[compose]: https://docs.docker.com/compose/compose-file/
+[secrets]: https://aws.amazon.com/secrets-manager/
 [task]: https://docs.aws.amazon.com/AmazonECS/latest/userguide/task_definitions.html
