@@ -3,7 +3,7 @@
 We'll be deploying our applications on AWS, using the following services:
 
 - [ECS][ecs] (Elastic Container Service) to run our containers
-  - We'll use [Fargate][fargate] for a "serverless" deployment 
+  - We'll use [Fargate][fargate] for a "serverless" deployment
 - [RDS][rds] (Relational Database Service) for our database
   - Specifically the PostgreSQL-compatible [Amazon Aurora][aurora] db as it's what we already have running
 - [ELB][elb] (Elastic Load Balancer) to manage traffic to our container
@@ -22,7 +22,7 @@ The goal is automate as much as possible.
 4. Fargate will launch the new container using a reference to the digest hash.
 5. After QA testing, we can merge `develop` into `master`.
 6. Repeat steps 2-4, tagging the container with 'latest' and using the new hash.
-7. Fargate redeploys the new production instance. 
+7. Fargate redeploys the new production instance.
 
 ### Fargate
 
@@ -43,7 +43,7 @@ You'll also need a **VPC** with at least two **subnets**, but we can use the def
 
 These resources can be created from the AWS console, but using **CloudFormation** makes it easier to handle those dependencies in a single stack.
 
-### CloudFormation 
+### CloudFormation
 
 > All CloudFormation examples are in YAML format, which is preferred as it allows for inline comments.
 
@@ -51,7 +51,7 @@ When setting up our CloudFormation template, we'll need to ask the users for a c
 
 ```yaml
 AWSTemplateFormatVersion: 2010-09-09
-Description: AWS CloudFormation Template for launching an app on fargate 
+Description: AWS CloudFormation Template for launching an app on fargate
 Parameters:
   VPC:
     Type: AWS::EC2::VPC::Id
@@ -60,14 +60,14 @@ Parameters:
     Description: Choose at least 2 subnets for the Application Load Balancer
     Type: List<AWS::EC2::Subnet::Id>
   ECSRoleARN:
-    Type: String 
+    Type: String
     Description: The role for executing ECS
   DBImage:
-    Type: String 
+    Type: String
     Description: Image of the Database
     Default: mongo
   APPImage:
-    Type: String 
+    Type: String
     Description: Image of the APP
     Default: seascomputing/react-boilerplate@SHA......
 Resources:
@@ -94,11 +94,11 @@ First, we'll create two security groups. One will allow all traffic to our Load 
     Type: AWS::EC2::SecurityGroup
     Properties:
       GroupName: !Sub ${AWS::StackName}_ECS_TO_LOADBALANCER
-      GroupDescription: Allow Load Balancer to reach containers 
+      GroupDescription: Allow Load Balancer to reach containers
       VpcId: !Ref VPC
       SecurityGroupIngress:
-        - IpProtocol: -1 
-          FromPort: -1 
+        - IpProtocol: -1
+          FromPort: -1
           ToPort: -1
           SourceSecurityGroupId: !GetAtt LBtoInternet.GroupId
 ```
@@ -115,9 +115,9 @@ We'll use an Application Load Balancer to distribute traffic from the public Int
     Properties:
       Name: !Sub ${AWS::StackName}-LB
       Subnets: !Ref Subnets
-      SecurityGroups: 
-        - !Ref LBtoInternet 
-      Tags: 
+      SecurityGroups:
+        - !Ref LBtoInternet
+      Tags:
         - Key: Name
           Value: !Ref AWS::StackName
       Type: application
@@ -133,7 +133,7 @@ The Target Group defines the collection of containers (or other resources) that 
     Properties:
       Name: !Sub ${AWS::StackName}-TG-1
       VpcId: !Ref VPC
-      Port: 3000 
+      Port: 3000
       Protocol: HTTP
       TargetType: ip
       Matcher:
@@ -151,8 +151,8 @@ The listener connects the target group and load balancer, using references to th
     Properties:
       LoadBalancerArn: !Ref LoadBalancer
       Port: 80
-      Protocol: HTTP 
-      DefaultActions: 
+      Protocol: HTTP
+      DefaultActions:
         - Type: forward
           TargetGroupArn: !Ref TargetGroup
 ```
@@ -219,19 +219,19 @@ A Task is the configuration for how a container or group of containers will run.
             - Name: DB_DATABASE
               Value: fargate-test
             - Name: SERVER_PORT
-              Value: 3000 
+              Value: 3000
             - Name: SESSION_SECRET
-              Value: correcthorsebatterystaple 
+              Value: correcthorsebatterystaple
             - Name: EXTERNAL_URL
-              Value: 0.0.0.0 
+              Value: 0.0.0.0
           # Sensitive details can be passed from the SecretsManager
           Secret:
             - Name: DB_USERNAME
               ValueFrom: # application userame
             - Name: DB_PASSWORD
-              ValueFrom: # application password 
+              ValueFrom: # application password
             - Name: DB_HOSTNAME
-              ValueFrom: # hostname for the database service 
+              ValueFrom: # hostname for the database service
 ```
 
 The `environment` field in container definitions is where you'll specify the values from the `.env` file in the project repo. For sensitive value, you should to use [AWS Secrets Manager][secrets], which reads in values from a resource identifier.
@@ -239,7 +239,7 @@ The `environment` field in container definitions is where you'll specify the val
 
 #### Service
 
-Lastly, we'll create a service that will be responsible for starting, stopping, and restarting our containers. The `NetworkConfiguration.AwsvpcConfiguration.AssignPublicIp` setting is a little unintuitive, as we don't want our containers to be directly accessibly from the web--and they won't be, even with this set to `ENABLED`--but we do need the Tasks to be assigned Elastic Network Interfaces (ENIs) so that the load balancer can actually forward traffic to them.  
+Lastly, we'll create a service that will be responsible for starting, stopping, and restarting our containers. The `NetworkConfiguration.AwsvpcConfiguration.AssignPublicIp` setting is a little unintuitive, as we don't want our containers to be directly accessibly from the web--and they won't be, even with this set to `ENABLED`--but we do need the Tasks to be assigned Elastic Network Interfaces (ENIs) so that the load balancer can actually forward traffic to them.
 
 ```yaml
   Service:
@@ -252,7 +252,7 @@ Lastly, we'll create a service that will be responsible for starting, stopping, 
       DesiredCount: 2
       LaunchType: FARGATE
       LoadBalancers:
-        - TargetGroupArn: 
+        - TargetGroupArn:
             Ref: TargetGroup
           ContainerPort: 3000
           ContainerName: !Sub ${AWS::StackName}_APP
@@ -271,7 +271,7 @@ Lastly, we'll create a service that will be responsible for starting, stopping, 
 [dhub]: https://hub.docker.com/
 [ecs]: https://aws.amazon.com/ecs/
 [elb]:  https://aws.amazon.com/elb/
-[fargate]: https://aws.amazon.com/fargate/ 
+[fargate]: https://aws.amazon.com/fargate/
 [rds]: https://aws.amazon.com/rds/
 [secrets]: https://aws.amazon.com/secrets-manager/
 [task]: https://docs.aws.amazon.com/AmazonECS/latest/userguide/task_definitions.html
