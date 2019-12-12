@@ -1,5 +1,3 @@
-## Guards
-
 Authentication in this application is currently being performed by [`passport`](http://www.passportjs.org/) which provides authentication middleware to protect certain API routes from access by unauthenticated users.
 
 Generally, it is not desireable for tests to be interacting with authentication sources. Therefore, the `canActivate` method in passport is typically stubbed out to prevent this, like so:
